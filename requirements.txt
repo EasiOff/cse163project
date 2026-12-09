@@ -3,4 +3,6 @@ numpy
 matplotlib
 seaborn
 requests
+scipy
+scikit-learn
 flake8

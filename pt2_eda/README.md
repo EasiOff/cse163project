@@ -9,7 +9,7 @@ API.
 Requires Python 3.10 or newer.
 
 ```
-pip install -r requirements.txt
+python -m pip install -r ../requirements.txt
 ```
 
 ## Running the project
