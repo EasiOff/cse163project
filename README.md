@@ -51,7 +51,7 @@ e.g. `python pt3/analysis.py`, works too.)
    `pt3/data/raw/` does not exist.
 
    To skip collection otherwise, download the raw responses from Google Drive
-   (LINK TO BE ADDED) and unzip them so the folders are
+   (https://drive.google.com/drive/folders/1LoINPkeP2USV1Xqy3OLgLVsYuoS7Sspa?usp=sharing) and unzip them so the folders are
    `pt3/data/raw/steamspy/`, `pt3/data/raw/store/`, and
    `pt3/data/raw/steamspy_all/`.
 
