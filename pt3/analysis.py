@@ -27,6 +27,7 @@ Usage:
 """
 
 import os
+import sys
 import warnings
 
 import matplotlib
@@ -44,7 +45,11 @@ from sklearn.model_selection import (GridSearchCV, StratifiedKFold,
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-import clean
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+import pt2_eda.clean as clean  # noqa: E402
 
 matplotlib.use('Agg')  # write image files without opening windows
 import matplotlib.pyplot as plt  # noqa: E402
