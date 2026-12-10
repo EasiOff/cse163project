@@ -1,0 +1,116 @@
+# Steam final analysis
+
+Analysis set: 2563 games with >= 50 reviews
+
+## RQ1: price bands
+            count  median  ci_low  ci_high
+price_band                                
+Free          414  0.8045  0.7919   0.8205
+Under $10     758  0.8548  0.8369   0.8679
+$10-$29.99   1082  0.8898  0.8824   0.8968
+$30+          309  0.8619  0.8521   0.8743
+Free vs paid median difference: -7.1 pts (95% CI -8.5 pts to -5.3 pts)
+Mann-Whitney U (free < paid): U=323970, p=9.19e-19
+Kruskal-Wallis across 4 bands: H=112.2, p=3.78e-24
+Under $10 minus Free: +5.0 pts (95% CI +2.4 pts to +6.8 pts)
+$10-$29.99 minus Free: +8.5 pts (95% CI +6.8 pts to +10.1 pts)
+$30+ minus Free: +5.7 pts (95% CI +3.9 pts to +7.4 pts)
+$10-$29.99 minus Under $10: +3.5 pts (95% CI +2.0 pts to +5.7 pts)
+$10-$29.99 minus $30+: +2.8 pts (95% CI +1.3 pts to +3.9 pts)
+
+## RQ2: 109 tags on >= 100 games; overall median 86.3%
+Lowest 10 and highest 10 (with 95% bootstrap CIs):
+                         count  median  ci_low  ci_high
+tag                                                    
+Massively Multiplayer      172  0.7357  0.7050   0.7832
+Free to Play               338  0.8045  0.7921   0.8242
+PvP                        279  0.8097  0.7912   0.8213
+Early Access               291  0.8116  0.7979   0.8385
+PvE                        168  0.8216  0.7915   0.8450
+Tactical                   238  0.8249  0.8087   0.8479
+Turn-Based Strategy        161  0.8273  0.8016   0.8594
+Sports                     107  0.8289  0.8039   0.8457
+Character Customization    279  0.8366  0.8198   0.8603
+Military                   137  0.8381  0.8201   0.8556
+Dark                       206  0.9023  0.8880   0.9144
+Colorful                   293  0.9033  0.8976   0.9153
+Great Soundtrack           605  0.9063  0.8997   0.9136
+Moddable                   178  0.9120  0.8934   0.9273
+Multiple Endings           162  0.9139  0.8953   0.9252
+Short                      106  0.9140  0.8948   0.9258
+Cute                       304  0.9149  0.9063   0.9260
+Relaxing                   199  0.9188  0.9014   0.9289
+Visual Novel               146  0.9226  0.9091   0.9368
+Emotional                  102  0.9312  0.9112   0.9428
+Early Access (n=137) median 80.5% vs released (n=2414) 86.7%: -6.1 pts (95% CI -7.9 pts to -1.9 pts)
+Mann-Whitney U (Early Access < released): p=4.07e-04
+
+## RQ3: indie games by release year
+      n_indie  n_other  indie_share  indie_median  other_median
+year                                                           
+2010        6       32        0.158         0.927         0.907
+2011       12       23        0.343         0.917         0.880
+2012       23       35        0.397         0.896         0.870
+2013       40       52        0.435         0.890         0.877
+2014       66       65        0.504         0.891         0.854
+2015       87       58        0.600         0.863         0.864
+2016      324      150        0.684         0.808         0.828
+2017      149       80        0.651         0.816         0.784
+2018       97       50        0.660         0.884         0.825
+2019       84       47        0.641         0.880         0.876
+2020       98       87        0.530         0.885         0.850
+2021      107       70        0.605         0.901         0.851
+2022       76       74        0.507         0.920         0.852
+2023       85       74        0.535         0.901         0.812
+2024       85       63        0.574         0.913         0.855
+2025       38       31        0.551         0.899         0.881
+Indie median >= non-indie every year since: 2017
+Games released 2017-2025: indie (n=883) 88.4% vs non-indie (n=596) 84.4%: +4.0 pts (95% CI +2.6 pts to +5.6 pts)
+Without appids 450,000-500,000, the overtake year is: 2016
+
+## RQ4: 2067 games x 108 features; 73.6% are >= 80% positive
+Train 1653, test 414
+Logistic regression (L1): best params {'logisticregression__C': 0.1}, CV ROC AUC 0.780
+Random forest: best params {'max_depth': None, 'n_estimators': 300}, CV ROC AUC 0.792
+Gradient boosting: best params {'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 15}, CV ROC AUC 0.787
+Test-set scores:
+                             f1  balanced_accuracy  roc_auc  cv_roc_auc
+Majority baseline         0.848              0.500    0.500         NaN
+Logistic regression (L1)  0.853              0.599    0.717       0.780
+Random forest             0.854              0.577    0.731       0.792
+Gradient boosting         0.855              0.641    0.736       0.787
+Best model by CV: Random forest; test ROC AUC 95% CI 0.673 to 0.785
+Permutation importance (drop in test ROC AUC), top 15:
+                             mean     std
+tag_Great Soundtrack       0.0152  0.0065
+tag_Story Rich             0.0118  0.0111
+tag_Atmospheric            0.0113  0.0029
+release_year               0.0109  0.0050
+tag_2D                     0.0095  0.0052
+mac                        0.0074  0.0049
+num_languages              0.0072  0.0040
+tag_Moddable               0.0052  0.0022
+tag_Cute                   0.0048  0.0021
+tag_Funny                  0.0047  0.0060
+is_early_access            0.0047  0.0019
+linux                      0.0045  0.0063
+tag_PvP                    0.0044  0.0041
+tag_Massively Multiplayer  0.0039  0.0048
+tag_RPG                    0.0038  0.0034
+L1 logistic regression: 66 of 108 features kept; most negative and most positive (standardized):
+tag_RPG                     -0.167
+tag_Free to Play            -0.162
+tag_Massively Multiplayer   -0.145
+tag_Violent                 -0.115
+tag_PvP                     -0.087
+tag_Early Access            -0.082
+tag_Exploration             -0.068
+tag_Strategy                -0.064
+tag_3D                  0.163
+tag_Dark                0.178
+linux                   0.185
+tag_2D                  0.217
+tag_Moddable            0.264
+tag_Funny               0.291
+tag_Great Soundtrack    0.322
+tag_Story Rich          0.349

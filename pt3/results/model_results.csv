@@ -1,0 +1,5 @@
+model,f1,balanced_accuracy,roc_auc,cv_roc_auc
+Majority baseline,0.8484,0.5,0.5,
+Logistic regression (L1),0.8529,0.5989,0.7167,0.7803
+Random forest,0.8542,0.5767,0.7306,0.7925
+Gradient boosting,0.8545,0.6409,0.7356,0.7874

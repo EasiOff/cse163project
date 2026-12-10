@@ -27,12 +27,12 @@ Usage:
 """
 
 import os
-import sys
 import warnings
 
 import matplotlib
 import numpy as np
 import pandas as pd
+import sklearn
 from scipy import stats
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import (HistGradientBoostingClassifier,
@@ -45,18 +45,14 @@ from sklearn.model_selection import (GridSearchCV, StratifiedKFold,
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
-
-import pt2_eda.clean as clean  # noqa: E402
+import clean
 
 matplotlib.use('Agg')  # write image files without opening windows
 import matplotlib.pyplot as plt  # noqa: E402
 
 GAMES_PATH = os.path.join(clean.CLEAN_DIR, 'games.csv')
-FIG_DIR = 'figures'
-RESULTS_DIR = 'results'
+FIG_DIR = os.path.join(clean.HERE, 'figures')
+RESULTS_DIR = os.path.join(clean.HERE, 'results')
 
 SEED = 163                # fixed so every run gives the same results
 N_BOOT = 2000             # bootstrap resamples for confidence intervals
@@ -66,8 +62,8 @@ MODEL_MIN_REVIEWS = 500   # RQ4 uses games with at least this many reviews
 MAX_LANGUAGES = 30        # RQ4 caps num_languages (see EDA)
 N_TAG_FEATURES = 100      # RQ4 uses the 100 most common tags as features
 
-# Newer scikit-learn versions warn that penalty='l1' is deprecated, but it
-# is still the setting that works on every version this project supports.
+# Silence scikit-learn's notices about logistic regression settings that
+# are changing between versions; l1_logistic_regression() handles both.
 warnings.filterwarnings('ignore', module='sklearn.linear_model')
 
 BLUE, ORANGE, RED, GREEN, GRAY = ('#4C72B0', '#DD8452', '#C44E52',
@@ -418,6 +414,20 @@ def build_features(games, n_tags=N_TAG_FEATURES,
     return X, y
 
 
+def l1_logistic_regression():
+    """
+    Returns an L1-regularized logistic regression that works on every
+    scikit-learn version: version 1.8 replaced penalty='l1' with
+    l1_ratio=1, and later versions removed penalty entirely.
+    """
+    major, minor = (int(part) for part in sklearn.__version__.split('.')[:2])
+    if (major, minor) >= (1, 8):
+        return LogisticRegression(l1_ratio=1, solver='liblinear',
+                                  max_iter=2000)
+    return LogisticRegression(penalty='l1', solver='liblinear',
+                              max_iter=2000)
+
+
 def model_grids():
     """
     Returns a dict mapping each model's name to (estimator, parameter
@@ -425,10 +435,7 @@ def model_grids():
     """
     return {
         'Logistic regression (L1)': (
-            make_pipeline(StandardScaler(),
-                          LogisticRegression(penalty='l1',
-                                             solver='liblinear',
-                                             max_iter=2000)),
+            make_pipeline(StandardScaler(), l1_logistic_regression()),
             {'logisticregression__C': [0.01, 0.1, 1, 10]}),
         'Random forest': (
             RandomForestClassifier(random_state=SEED, n_jobs=-1),
